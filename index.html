@@ -82,45 +82,47 @@
     color: #f0f0f0;
   }
 
+  /* Pure CSS 144-Tick Dial + Custom Logo */
   .hero-emblem {
     position: relative;
-    width: 280px;
-    height: 280px;
-    margin: 18px auto 26px auto;
+    width: 268px;
+    height: 268px;
+    margin: 22px auto 28px auto;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .dial-svg {
+  .css-dial {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      #7a7a80 0deg 0.85deg,
+      transparent 0.85deg 2.5deg
+    );
+    -webkit-mask-image: radial-gradient(circle, transparent 118px, #000 119px, #000 132px, transparent 133px);
+    mask-image: radial-gradient(circle, transparent 118px, #000 119px, #000 132px, transparent 133px);
   }
 
   .logo-container {
     position: relative;
-    width: 165px;
-    height: 165px;
+    width: 164px;
+    height: 164px;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 2;
   }
 
-  #processedLogo, #fallbackLogo {
+  #logoImg, #logoCanvas {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
   }
 
-  #fallbackLogo {
-    display: block;
-    border-radius: 50%;
-  }
-
-  #processedLogo {
+  #logoCanvas {
     display: none;
   }
 
@@ -203,10 +205,10 @@
   </header>
 
   <section class="hero-emblem">
-    <svg class="dial-svg" viewBox="0 0 300 300" id="tickRing"></svg>
+    <div class="css-dial"></div>
     <div class="logo-container">
-      <img id="fallbackLogo" src="logo.png" alt="Logo" />
-      <canvas id="processedLogo"></canvas>
+      <img id="logoImg" src="./logo.png" alt="Logo" />
+      <canvas id="logoCanvas"></canvas>
     </div>
   </section>
 
@@ -287,29 +289,13 @@
 </div>
 
 <script>
-  // Build 144-tick ring
-  const svg = document.getElementById('tickRing');
-  for (let i = 0; i < 144; i++) {
-    const a = (i * 2.5) * Math.PI / 180;
-    const line = document.createElementNS('http://w3.org', 'line');
-    line.setAttribute('x1', (150 + 123 * Math.cos(a)).toFixed(1));
-    line.setAttribute('y1', (150 + 123 * Math.sin(a)).toFixed(1));
-    line.setAttribute('x2', (150 + 136 * Math.cos(a)).toFixed(1));
-    line.setAttribute('y2', (150 + 136 * Math.sin(a)).toFixed(1));
-    line.setAttribute('stroke', '#7a7a80');
-    line.setAttribute('stroke-width', '1.35');
-    svg.appendChild(line);
-  }
-
-  // Randomize IMEI & MEID
   const r = n => Array.from({length: n}, () => Math.floor(Math.random() * 10)).join('');
   document.getElementById('imeiVal').innerHTML = `86${r(13)}<br>86${r(13)}`;
   document.getElementById('meidVal').textContent = `99${r(12)}`;
 
-  // Strip outer white background from logo.png
-  const img = document.getElementById('fallbackLogo');
-  function stripBg() {
-    const c = document.getElementById('processedLogo');
+  const img = document.getElementById('logoImg');
+  function cleanLogo() {
+    const c = document.getElementById('logoCanvas');
     const ctx = c.getContext('2d');
     const w = c.width = img.naturalWidth;
     const h = c.height = img.naturalHeight;
@@ -332,7 +318,7 @@
     img.style.display = 'none';
     c.style.display = 'block';
   }
-  if (img.complete) stripBg(); else img.onload = stripBg;
+  if (img.complete && img.naturalWidth) cleanLogo(); else img.onload = cleanLogo;
 </script>
 </body>
 </html>
