@@ -45,7 +45,6 @@
     padding-bottom: 32px;
   }
 
-  /* Top App Bar */
   .top-bar {
     position: sticky;
     top: 0;
@@ -83,7 +82,6 @@
     color: #f0f0f0;
   }
 
-  /* Radial Dial + Custom Logo */
   .hero-emblem {
     position: relative;
     width: 280px;
@@ -103,22 +101,29 @@
 
   .logo-container {
     position: relative;
-    width: 158px;
-    height: 158px;
+    width: 165px;
+    height: 165px;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 2;
   }
 
-  #processedLogo {
+  #processedLogo, #fallbackLogo {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    display: block;
   }
 
-  /* Info Rows */
+  #fallbackLogo {
+    display: block;
+    border-radius: 50%;
+  }
+
+  #processedLogo {
+    display: none;
+  }
+
   .info-list {
     padding: 0 20px;
     display: flex;
@@ -189,7 +194,7 @@
 
 <div class="screen">
   <header class="top-bar">
-    <div class="back-btn" onclick="history.back()" title="Back">
+    <div class="back-btn" onclick="history.back()">
       <svg viewBox="0 0 24 24">
         <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -200,6 +205,7 @@
   <section class="hero-emblem">
     <svg class="dial-svg" viewBox="0 0 300 300" id="tickRing"></svg>
     <div class="logo-container">
+      <img id="fallbackLogo" src="logo.png" alt="Logo" />
       <canvas id="processedLogo"></canvas>
     </div>
   </section>
@@ -246,14 +252,14 @@
     <div class="info-row">
       <span class="label">IMEI</span>
       <div class="value-wrap">
-        <span class="value" id="imeiVal" contenteditable="true">358941107492814<br>358941107492822</span>
+        <span class="value" id="imeiVal" contenteditable="true">864920184726193<br>864920184726201</span>
       </div>
     </div>
 
     <div class="info-row">
       <span class="label">MEID</span>
       <div class="value-wrap">
-        <span class="value" id="meidVal" contenteditable="true">99001482736194</span>
+        <span class="value" id="meidVal" contenteditable="true">99004829104726</span>
       </div>
     </div>
 
@@ -281,109 +287,52 @@
 </div>
 
 <script>
-  // 1. Build 144-tick circular dial
-  (function buildTickRing() {
-    const svg = document.getElementById('tickRing');
-    const totalTicks = 144;
-    const cx = 150, cy = 150;
-    const rOuter = 136;
-    const rInner = 123;
+  // Build 144-tick ring
+  const svg = document.getElementById('tickRing');
+  for (let i = 0; i < 144; i++) {
+    const a = (i * 2.5) * Math.PI / 180;
+    const line = document.createElementNS('http://w3.org', 'line');
+    line.setAttribute('x1', (150 + 123 * Math.cos(a)).toFixed(1));
+    line.setAttribute('y1', (150 + 123 * Math.sin(a)).toFixed(1));
+    line.setAttribute('x2', (150 + 136 * Math.cos(a)).toFixed(1));
+    line.setAttribute('y2', (150 + 136 * Math.sin(a)).toFixed(1));
+    line.setAttribute('stroke', '#7a7a80');
+    line.setAttribute('stroke-width', '1.35');
+    svg.appendChild(line);
+  }
 
-    for (let i = 0; i < totalTicks; i++) {
-      const angle = (i * 360 / totalTicks) * (Math.PI / 180);
-      const x1 = cx + rInner * Math.cos(angle);
-      const y1 = cy + rInner * Math.sin(angle);
-      const x2 = cx + rOuter * Math.cos(angle);
-      const y2 = cy + rOuter * Math.sin(angle);
+  // Randomize IMEI & MEID
+  const r = n => Array.from({length: n}, () => Math.floor(Math.random() * 10)).join('');
+  document.getElementById('imeiVal').innerHTML = `86${r(13)}<br>86${r(13)}`;
+  document.getElementById('meidVal').textContent = `99${r(12)}`;
 
-      const line = document.createElementNS('http://w3.org', 'line');
-      line.setAttribute('x1', x1.toFixed(2));
-      line.setAttribute('y1', y1.toFixed(2));
-      line.setAttribute('x2', x2.toFixed(2));
-      line.setAttribute('y2', y2.toFixed(2));
-      line.setAttribute('stroke', '#7a7a80');
-      line.setAttribute('stroke-width', '1.35');
-      svg.appendChild(line);
+  // Strip outer white background from logo.png
+  const img = document.getElementById('fallbackLogo');
+  function stripBg() {
+    const c = document.getElementById('processedLogo');
+    const ctx = c.getContext('2d');
+    const w = c.width = img.naturalWidth;
+    const h = c.height = img.naturalHeight;
+    if (!w || !h) return;
+    ctx.drawImage(img, 0, 0);
+    const id = ctx.getImageData(0, 0, w, h);
+    const d = id.data;
+    const vis = new Uint8Array(w * h);
+    const q = [0, w - 1, (h - 1) * w, w * h - 1];
+    const white = i => d[i*4] > 235 && d[i*4+1] > 235 && d[i*4+2] > 235;
+    q.forEach(s => { if (white(s)) vis[s] = 1; });
+    for (let head = 0; head < q.length; head++) {
+      const curr = q[head], x = curr % w, y = (curr / w) | 0;
+      d[curr * 4 + 3] = 0;
+      for (const n of [x > 0 ? curr-1 : -1, x < w-1 ? curr+1 : -1, y > 0 ? curr-w : -1, y < h-1 ? curr+w : -1]) {
+        if (n !== -1 && !vis[n] && white(n)) { vis[n] = 1; q.push(n); }
+      }
     }
-  })();
-
-  // 2. Generate random 15-digit IMEIs and 14-digit MEID on load
-  (function randomizeIds() {
-    function randDigits(len) {
-      let s = '';
-      for (let i = 0; i < len; i++) {
-        s += Math.floor(Math.random() * 10);
-      }
-      return s;
-    }
-    const imei1 = '86' + randDigits(13);
-    const imei2 = '86' + randDigits(13);
-    const meid = '99' + randDigits(12);
-
-    document.getElementById('imeiVal').innerHTML = `${imei1}<br>${imei2}`;
-    document.getElementById('meidVal').textContent = meid;
-  })();
-
-  // 3. Remove outer white background from logo.png
-  (function removeOuterWhiteBackground() {
-    const img = new Image();
-    img.src = 'logo.png';
-    img.onload = function () {
-      const canvas = document.getElementById('processedLogo');
-      const ctx = canvas.getContext('2d');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      ctx.drawImage(img, 0, 0);
-
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imgData.data;
-      const w = canvas.width;
-      const h = canvas.height;
-      const visited = new Uint8Array(w * h);
-
-      const queue = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
-      const threshold = 235;
-
-      function isNearWhite(idx) {
-        const p = idx * 4;
-        return data[p] >= threshold && data[p + 1] >= threshold && data[p + 2] >= threshold;
-      }
-
-      for (const start of queue) {
-        if (isNearWhite(start)) visited[start] = 1;
-      }
-
-      let head = 0;
-      while (head < queue.length) {
-        const curr = queue[head++];
-        const x = curr % w;
-        const y = (curr / w) | 0;
-        data[curr * 4 + 3] = 0;
-
-        const neighbors = [
-          x > 0 ? curr - 1 : -1,
-          x < w - 1 ? curr + 1 : -1,
-          y > 0 ? curr - w : -1,
-          y < h - 1 ? curr + w : -1
-        ];
-
-        for (const n of neighbors) {
-          if (n !== -1 && !visited[n] && isNearWhite(n)) {
-            visited[n] = 1;
-            queue.push(n);
-          }
-        }
-      }
-
-      for (let i = 0; i < w * h; i++) {
-        if (data[i * 4 + 3] !== 0) {
-          const x = i % w, y = (i / w) | 0;
-          if (
-            (x > 0 && data[(i - 1) * 4 + 3] === 0) ||
-            (x < w - 1 && data[(i + 1) * 4 + 3] === 0) ||
-            (y > 0 && data[(i - w) * 4 + 3] === 0) ||
-            (y < h - 1 && data[(i + w) * 4 + 3] === 0)
-          ) {
-            const p = i * 4;
-            const brightness = (data[p] + data[p + 1] + data[p + 2]) / 3;
-            if (brightness > 200) {
+    ctx.putImageData(id, 0, 0);
+    img.style.display = 'none';
+    c.style.display = 'block';
+  }
+  if (img.complete) stripBg(); else img.onload = stripBg;
+</script>
+</body>
+</html>
