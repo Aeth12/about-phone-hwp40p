@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<link rel="manifest" href="manifest.json" />
+<title>About phone</title>
+<style>
+  :root {
+    --bg: #000000;
+    --text-primary: #e6e6e6;
+    --text-secondary: #8e8e93;
+    --divider: #1a1a1a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .screen {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #000000;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 32px;
+  }
+
+  /* Top App Bar */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.95);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+  }
+
+  .back-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .back-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: #e6e6e6;
+    stroke-width: 2;
+    fill: none;
+  }
+
+  .top-title {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    color: #f0f0f0;
+  }
+
+  /* Radial Dial + Custom Logo */
+  .hero-emblem {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 18px auto 26px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dial-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .logo-container {
+    position: relative;
+    width: 158px;
+    height: 158px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  #processedLogo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Info Rows */
+  .info-list {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--divider);
+    gap: 16px;
+  }
+
+  .info-row.device-name-row {
+    border-bottom: none;
+    margin-bottom: 10px;
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .label {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .value-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    text-align: right;
+  }
+
+  .value {
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -0.1px;
+    color: var(--text-secondary);
+    word-break: break-word;
+  }
+
+  .value[contenteditable="true"]:focus {
+    outline: 1px solid #2b6cb0;
+    border-radius: 4px;
+    padding: 2px 4px;
+    color: #ffffff;
+  }
+
+  .chevron {
+    width: 16px;
+    height: 16px;
+    stroke: #6e6e73;
+    stroke-width: 2;
+    fill: none;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <header class="top-bar">
+    <div class="back-btn" onclick="history.back()" title="Back">
+      <svg viewBox="0 0 24 24">
+        <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1 class="top-title">About phone</h1>
+  </header>
+
+  <section class="hero-emblem">
+    <svg class="dial-svg" viewBox="0 0 300 300" id="tickRing"></svg>
+    <div class="logo-container">
+      <canvas id="processedLogo"></canvas>
+    </div>
+  </section>
+
+  <main class="info-list">
+    <div class="info-row device-name-row">
+      <span class="label">Device name</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">XSEMUI's Huawei</span>
+        <svg class="chevron" viewBox="0 0 24 24">
+          <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">Model</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">ELS-TN00</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">Build number</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">ELS-LGRP3-CHN 10.1.0.155(SP2)<br>GPU Turbo</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">XSUI version</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">10.1.0</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">XS Version</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">10</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">IMEI</span>
+      <div class="value-wrap">
+        <span class="value" id="imeiVal" contenteditable="true">358941107492814<br>358941107492822</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">MEID</span>
+      <div class="value-wrap">
+        <span class="value" id="meidVal" contenteditable="true">99001482736194</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">Processor</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">HUAWEI Kirin 990 5G</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">RAM</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">8.0 GB</span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">Kernel version</span>
+      <div class="value-wrap">
+        <span class="value" contenteditable="true">4.14.116<br>#1 SMP PREEMPT Thu Jul 16 19:42:18 CST 2020</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // 1. Build 144-tick circular dial
+  (function buildTickRing() {
+    const svg = document.getElementById('tickRing');
+    const totalTicks = 144;
+    const cx = 150, cy = 150;
+    const rOuter = 136;
+    const rInner = 123;
+
+    for (let i = 0; i < totalTicks; i++) {
+      const angle = (i * 360 / totalTicks) * (Math.PI / 180);
+      const x1 = cx + rInner * Math.cos(angle);
+      const y1 = cy + rInner * Math.sin(angle);
+      const x2 = cx + rOuter * Math.cos(angle);
+      const y2 = cy + rOuter * Math.sin(angle);
+
+      const line = document.createElementNS('http://w3.org', 'line');
+      line.setAttribute('x1', x1.toFixed(2));
+      line.setAttribute('y1', y1.toFixed(2));
+      line.setAttribute('x2', x2.toFixed(2));
+      line.setAttribute('y2', y2.toFixed(2));
+      line.setAttribute('stroke', '#7a7a80');
+      line.setAttribute('stroke-width', '1.35');
+      svg.appendChild(line);
+    }
+  })();
+
+  // 2. Generate random 15-digit IMEIs and 14-digit MEID on load
+  (function randomizeIds() {
+    function randDigits(len) {
+      let s = '';
+      for (let i = 0; i < len; i++) {
+        s += Math.floor(Math.random() * 10);
+      }
+      return s;
+    }
+    const imei1 = '86' + randDigits(13);
+    const imei2 = '86' + randDigits(13);
+    const meid = '99' + randDigits(12);
+
+    document.getElementById('imeiVal').innerHTML = `${imei1}<br>${imei2}`;
+    document.getElementById('meidVal').textContent = meid;
+  })();
+
+  // 3. Remove outer white background from logo.png
+  (function removeOuterWhiteBackground() {
+    const img = new Image();
+    img.src = 'logo.png';
+    img.onload = function () {
+      const canvas = document.getElementById('processedLogo');
+      const ctx = canvas.getContext('2d');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+      const w = canvas.width;
+      const h = canvas.height;
+      const visited = new Uint8Array(w * h);
+
+      const queue = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
+      const threshold = 235;
+
+      function isNearWhite(idx) {
+        const p = idx * 4;
+        return data[p] >= threshold && data[p + 1] >= threshold && data[p + 2] >= threshold;
+      }
+
+      for (const start of queue) {
+        if (isNearWhite(start)) visited[start] = 1;
+      }
+
+      let head = 0;
+      while (head < queue.length) {
+        const curr = queue[head++];
+        const x = curr % w;
+        const y = (curr / w) | 0;
+        data[curr * 4 + 3] = 0;
+
+        const neighbors = [
+          x > 0 ? curr - 1 : -1,
+          x < w - 1 ? curr + 1 : -1,
+          y > 0 ? curr - w : -1,
+          y < h - 1 ? curr + w : -1
+        ];
+
+        for (const n of neighbors) {
+          if (n !== -1 && !visited[n] && isNearWhite(n)) {
+            visited[n] = 1;
+            queue.push(n);
+          }
+        }
+      }
+
+      for (let i = 0; i < w * h; i++) {
+        if (data[i * 4 + 3] !== 0) {
+          const x = i % w, y = (i / w) | 0;
+          if (
+            (x > 0 && data[(i - 1) * 4 + 3] === 0) ||
+            (x < w - 1 && data[(i + 1) * 4 + 3] === 0) ||
+            (y > 0 && data[(i - w) * 4 + 3] === 0) ||
+            (y < h - 1 && data[(i + w) * 4 + 3] === 0)
+          ) {
+            const p = i * 4;
+            const brightness = (data[p] + data[p + 1] + data[p + 2]) / 3;
+            if (brightness > 200) {
