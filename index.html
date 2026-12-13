@@ -289,10 +289,12 @@
 </div>
 
 <script>
+  // 1. Randomize IMEI & MEID
   const r = n => Array.from({length: n}, () => Math.floor(Math.random() * 10)).join('');
   document.getElementById('imeiVal').innerHTML = `86${r(13)}<br>86${r(13)}`;
   document.getElementById('meidVal').textContent = `99${r(12)}`;
 
+  // 2. Strip outer white background from ./logo.png
   const img = document.getElementById('logoImg');
   function cleanLogo() {
     const c = document.getElementById('logoCanvas');
@@ -319,6 +321,11 @@
     c.style.display = 'block';
   }
   if (img.complete && img.naturalWidth) cleanLogo(); else img.onload = cleanLogo;
+
+  // 3. Register Service Worker for Firefox PWA Install
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
 </script>
 </body>
 </html>
